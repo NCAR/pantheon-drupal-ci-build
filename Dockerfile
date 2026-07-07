@@ -25,6 +25,44 @@ RUN wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | apt-key add
         g++ \
         git
 
+# Install SQLite 3.45+ for Drupal 11 functional tests.
+# SQLITE_ENABLE_COLUMN_METADATA is required by PHP's sqlite extension.
+ENV SQLITE_VERSION=3450300
+
+RUN apt-get update && apt-get install -y \
+        build-essential \
+        pkg-config \
+        tcl \
+        wget \
+        ca-certificates \
+        libc-bin \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN wget -O /tmp/sqlite.tar.gz "https://www.sqlite.org/2024/sqlite-autoconf-${SQLITE_VERSION}.tar.gz" \
+    && mkdir -p /tmp/sqlite-src \
+    && tar -xzf /tmp/sqlite.tar.gz -C /tmp/sqlite-src --strip-components=1
+
+RUN cd /tmp/sqlite-src \
+    && CFLAGS="-O2 -DSQLITE_ENABLE_COLUMN_METADATA" ./configure --prefix=/usr/local \
+    && make -j2 \
+    && make install
+
+RUN echo "/usr/local/lib" > /etc/ld.so.conf.d/sqlite-local.conf \
+    && if command -v ldconfig >/dev/null 2>&1; then \
+         ldconfig; \
+       elif [ -x /sbin/ldconfig ]; then \
+         /sbin/ldconfig; \
+       elif [ -x /usr/sbin/ldconfig ]; then \
+         /usr/sbin/ldconfig; \
+       else \
+         echo "ldconfig not found"; exit 1; \
+       fi
+
+RUN sqlite3 --version \
+    && php -r '$v = SQLite3::version()["versionString"]; echo "PHP SQLite version: $v\n"; if (version_compare($v, "3.45.0", "<")) { exit(1); }'
+
+RUN rm -rf /tmp/sqlite-src /tmp/sqlite.tar.gz
+
 # Add necessary PHP Extensions
 RUN pecl config-set php_ini /usr/local/etc/php/php.ini && \
         pear config-set php_ini /usr/local/etc/php/php.ini && \
