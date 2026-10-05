@@ -4,7 +4,7 @@ A PHP 8.4.21 CLI Docker image with browser support, Composer, Pantheon Terminus,
 
 ## Image Features
 
-- **Base Image**: Official `php:8.4.21-cli`
+- **Base Image**: Official `php:8.4.26-cli`
 - **Browser Support**:
   - `google-chrome-stable` on `amd64`
   - `chromium` fallback on non-`amd64` architectures
