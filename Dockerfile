@@ -1,4 +1,4 @@
-FROM cimg/php:8.4.26-browsers
+FROM cimg/php:8.4.27-browsers
 
 # Switch to root user
 USER root
