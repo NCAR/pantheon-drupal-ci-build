@@ -150,7 +150,7 @@ RUN mkdir ~/phpcs && cd ~/phpcs && COMPOSER_BIN_DIR=/usr/local/bin composer requ
 RUN mkdir ~/phpunit && cd ~/phpunit && COMPOSER_BIN_DIR=/usr/local/bin composer require phpunit/phpunit
 
 # Add bats for functional testing
-RUN git clone https://github.com/sstephenson/bats.git; bats/install.sh /usr/local
+RUN git clone https://github.com/bats-core/bats-core.git; bats-core/install.sh /usr/local
 
 # Add Behat for more functional testing
 RUN mkdir ~/behat && \
